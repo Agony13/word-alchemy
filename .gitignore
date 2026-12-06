@@ -1,0 +1,4 @@
+# Local main.ts test output (MAKEFUN_OUTPUT_DIR=out node main.ts)
+out/
+# Local transcript bundles are not part of the entry
+*.tar.gz

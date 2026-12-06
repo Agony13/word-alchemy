@@ -9,7 +9,7 @@ const root = path.resolve(__dirname, "..");
 // The game script reads a global WORDS; set it before requiring.
 // Use the SHIPPED dictionary: extract the WORDS array from the built index.html
 // (build.py applies the denylist there), so the test checks what players get.
-const built = fs.readFileSync(path.join(root, "index.html"), "utf8");
+const built = fs.readFileSync(path.join(root, "game", "index.html"), "utf8");
 const m = built.match(/const WORDS = (\[.*?\]);/s);
 if (!m) { console.error("could not find WORDS in built index.html — run python3 build.py first"); process.exit(2); }
 const words = JSON.parse(m[1]);

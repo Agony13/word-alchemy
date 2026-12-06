@@ -4,7 +4,7 @@
 Sources:  src/words.json  (wordfreq top-20000 ∩ dwyl words_alpha, 3-7 letters)
           src/game.js    (game logic + UI)
           src/template.html
-Output:   index.html     (single file, no network needed to play)
+Output:   game/index.html (single file, no network needed to play)
 
 Also applies a denylist of name-only / junk tokens so the in-game lexicon
 does not accept obvious proper nouns or abbreviations as words.
@@ -101,8 +101,8 @@ def main():
     html = template.replace("/*__WORDS_JSON__*/", words_js)
     html = html.replace("/*__GAME_JS__*/", game_js)
     html = html.replace("__WORD_COUNT__", str(len(kept)))
-    (ROOT / "index.html").write_text(html)
-    print(f"wrote index.html ({len(html)} bytes)")
+    (ROOT / "game" / "index.html").write_text(html)
+    print(f"wrote game/index.html ({len(html)} bytes)")
 
 
 if __name__ == "__main__":
