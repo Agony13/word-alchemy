@@ -1,0 +1,206 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Word Alchemy — Cauldron Chain</title>
+<style>
+  :root {
+    --bg: #171208;
+    --panel: #221a0c;
+    --panel-2: #2b2110;
+    --ink: #f3e7c8;
+    --ink-dim: #b9a67c;
+    --gold: #e8b64c;
+    --gold-bright: #ffd97a;
+    --ember: #e2703a;
+    --green: #9fce6e;
+    --red: #e26d5a;
+    --tile: #f6e8c8;
+    --tile-ink: #2a1e08;
+    --tile-volatile: #e2703a;
+    --line: #4a3a1c;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; min-height: 100vh;
+    background: radial-gradient(1200px 600px at 50% -10%, #3a2a10 0%, var(--bg) 55%);
+    color: var(--ink);
+    font-family: Georgia, "Times New Roman", serif;
+    display: flex; justify-content: center;
+    padding: 24px 12px 48px;
+  }
+  .wrap { width: 100%; max-width: 620px; }
+  header { text-align: center; margin-bottom: 14px; }
+  h1 {
+    margin: 0; font-size: 40px; letter-spacing: 2px; font-weight: 700;
+    background: linear-gradient(180deg, var(--gold-bright), var(--gold) 60%, var(--ember));
+    -webkit-background-clip: text; background-clip: text; color: transparent;
+  }
+  .tagline { color: var(--ink-dim); font-style: italic; margin: 6px 0 0; font-size: 15px; }
+  .panel {
+    background: linear-gradient(180deg, var(--panel-2), var(--panel));
+    border: 1px solid var(--line); border-radius: 14px;
+    padding: 14px 16px; margin-bottom: 12px;
+    box-shadow: 0 8px 30px rgba(0, 0, 0, .35);
+  }
+  .modes { display: flex; gap: 8px; justify-content: center; margin-bottom: 12px; }
+  .mode-btn {
+    font-family: inherit; font-size: 15px; cursor: pointer;
+    background: var(--panel); color: var(--ink-dim);
+    border: 1px solid var(--line); border-radius: 999px; padding: 7px 16px;
+  }
+  .mode-btn.active { background: var(--gold); color: #241a05; border-color: var(--gold); font-weight: 700; }
+  .stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; text-align: center; }
+  .stat .label { font-size: 11px; text-transform: uppercase; letter-spacing: 1.5px; color: var(--ink-dim); }
+  .stat .value { font-size: 26px; font-weight: 700; color: var(--gold-bright); }
+  .stat .value.urgent { color: var(--red); }
+  .catalyst { text-align: center; color: var(--ink-dim); font-style: italic; margin: 10px 0 0; font-size: 14px; min-height: 20px; }
+  .current-word {
+    min-height: 64px; display: flex; align-items: center; justify-content: center;
+    gap: 4px; flex-wrap: wrap; padding: 6px 0;
+  }
+  .current-word .placeholder { color: var(--ink-dim); font-style: italic; font-size: 15px; }
+  .cur-letter {
+    display: inline-flex; align-items: center; justify-content: center;
+    width: 44px; height: 52px; border-radius: 8px;
+    background: var(--tile); color: var(--tile-ink);
+    font-size: 28px; font-weight: 700;
+    box-shadow: 0 3px 0 #b89b62;
+  }
+  .cur-letter.volatile { color: var(--tile-volatile); }
+  .rack { display: flex; justify-content: center; gap: 6px; flex-wrap: wrap; margin: 4px 0 10px; }
+  .tile {
+    width: 52px; height: 60px; border-radius: 10px; cursor: pointer;
+    background: linear-gradient(180deg, #fdf3d4, var(--tile));
+    color: var(--tile-ink); font-family: inherit; font-size: 30px; font-weight: 700;
+    border: 1px solid #c9ab6a; box-shadow: 0 4px 0 #8a6d33;
+    transition: transform .06s ease;
+  }
+  .tile:hover:not(:disabled) { transform: translateY(-3px); }
+  .tile:active:not(:disabled) { transform: translateY(2px); box-shadow: 0 1px 0 #8a6d33; }
+  .tile.volatile { color: var(--tile-volatile); }
+  .tile.spent { opacity: .28; cursor: default; box-shadow: none; }
+  .tile:disabled { cursor: default; }
+  .controls { display: flex; gap: 8px; justify-content: center; flex-wrap: wrap; }
+  button.action {
+    font-family: inherit; font-size: 15px; cursor: pointer; border-radius: 10px;
+    padding: 10px 16px; border: 1px solid var(--line);
+    background: var(--panel-2); color: var(--ink);
+  }
+  button.action:hover:not(:disabled) { border-color: var(--gold); }
+  button.action:disabled { opacity: .4; cursor: default; }
+  button.primary {
+    background: linear-gradient(180deg, var(--gold-bright), var(--gold));
+    color: #241a05; font-weight: 700; border-color: var(--gold);
+  }
+  .message { min-height: 22px; text-align: center; margin: 10px 0 0; font-size: 14px; }
+  .message.good { color: var(--green); }
+  .message.error { color: var(--red); }
+  .message.warn { color: var(--gold-bright); }
+  .message.stone { color: var(--gold-bright); font-weight: 700; }
+  .history { margin-top: 10px; }
+  .history-row {
+    display: flex; gap: 10px; align-items: baseline;
+    border-top: 1px dashed var(--line); padding: 5px 2px; font-size: 15px;
+  }
+  .history-word { font-weight: 700; letter-spacing: 1px; text-transform: uppercase; }
+  .history-points { color: var(--gold-bright); font-weight: 700; }
+  .history-tag { font-size: 12px; color: var(--ink-dim); font-style: italic; }
+  .history-tag.stone-tag { color: var(--gold-bright); font-style: normal; font-weight: 700; }
+  .history-tag.dim { opacity: .7; }
+  details { color: var(--ink-dim); font-size: 14px; line-height: 1.55; }
+  details summary { cursor: pointer; color: var(--ink); font-size: 15px; }
+  details ul { margin: 8px 0 4px; padding-left: 20px; }
+  details li { margin-bottom: 4px; }
+  details code { color: var(--gold-bright); }
+  .end { text-align: center; }
+  .end h2 { margin: 4px 0; color: var(--gold-bright); font-size: 26px; }
+  .end .big { font-size: 52px; font-weight: 700; color: var(--gold-bright); margin: 6px 0; }
+  .end dl {
+    display: grid; grid-template-columns: 1fr 1fr; gap: 4px 16px;
+    text-align: left; max-width: 340px; margin: 10px auto; font-size: 15px;
+  }
+  .end dt { color: var(--ink-dim); }
+  .end dd { margin: 0; text-align: right; font-weight: 700; }
+  .hidden { display: none !important; }
+  footer { text-align: center; color: var(--ink-dim); font-size: 12px; margin-top: 14px; }
+  @media (max-width: 480px) {
+    h1 { font-size: 30px; }
+    .tile { width: 42px; height: 50px; font-size: 24px; }
+    .cur-letter { width: 36px; height: 44px; font-size: 22px; }
+    .stat .value { font-size: 20px; }
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1>WORD ALCHEMY</h1>
+    <p class="tagline">Brew words. Chain the last letter. Transmute letters into gold.</p>
+  </header>
+
+  <div class="modes">
+    <button class="mode-btn active" data-mode="blitz" type="button">Blitz · 90s</button>
+    <button class="mode-btn" data-mode="zen" type="button">Zen · 10 potions</button>
+    <button class="action" id="mute-btn" type="button">Sound: on</button>
+  </div>
+
+  <div class="panel">
+    <div class="stats">
+      <div class="stat"><div class="label">Score</div><div class="value" id="score">0</div></div>
+      <div class="stat"><div class="label" id="time-label">Time</div><div class="value" id="time">1:30</div></div>
+      <div class="stat"><div class="label">Chain</div><div class="value" id="chain">—</div></div>
+      <div class="stat"><div class="label">Best</div><div class="value" id="best">0</div></div>
+    </div>
+    <p class="catalyst" id="catalyst">First word is free — any word from your rack.</p>
+    <div class="current-word" id="current-word"></div>
+    <div class="rack" id="rack"></div>
+    <div class="controls">
+      <button class="action primary" id="brew-btn" type="button">Brew word ⏎</button>
+      <button class="action" id="backspace-btn" type="button">⌫</button>
+      <button class="action" id="clear-btn" type="button">Clear</button>
+      <button class="action" id="shuffle-btn" type="button">Shuffle</button>
+      <button class="action" id="redraw-btn" type="button">Redraw rack</button>
+    </div>
+    <p class="message" id="message"></p>
+    <div class="history" id="history"></div>
+  </div>
+
+  <div class="panel end hidden" id="end-screen">
+    <h2 id="end-note">Time's up — the cauldron has cooled.</h2>
+    <div class="big" id="end-score">0</div>
+    <dl>
+      <dt>Potions brewed</dt><dd id="end-words">0</dd>
+      <dt>Best word</dt><dd id="end-best-word">—</dd>
+      <dt>Longest chain</dt><dd id="end-best-chain">0</dd>
+    </dl>
+    <button class="action primary" id="again-btn" type="button">Brew again</button>
+  </div>
+
+  <div class="panel">
+    <details>
+      <summary>How to play — the rules &amp; the wordplay</summary>
+      <ul>
+        <li><b>Brew words</b> from your 7 letter tiles: click tiles or type, then press <code>Brew word</code> (or <code>Enter</code>). Words must be 3–7 letters and in the lexicon (__WORD_COUNT__ words).</li>
+        <li><b>The chain:</b> the last letter of the word you just brewed becomes the <b>catalyst</b>. Your next word must <b>start with that letter</b> to keep the chain alive. Each chained word raises the multiplier: x2, x3, x4, x5.</li>
+        <li><b>Breaking the chain</b> is always allowed — brew any word from your rack — but the multiplier resets to x1. Sometimes breaking free is the smart play.</li>
+        <li><b>Volatile reagents</b> <code>J Q X Z</code> pay double their letter value.</li>
+        <li><b>Philosopher's Stone:</b> brew a word with all 7 tiles for +50.</li>
+        <li>Brewed letters are replaced with fresh tiles. <b>Shuffle</b> reorders your rack; <b>Redraw</b> deals a fresh rack but breaks the chain.</li>
+        <li><b>Blitz:</b> 90 seconds, brew as much as you can. <b>Zen:</b> no clock, brew 10 potions.</li>
+      </ul>
+      <p>The wordplay at its heart: every word you brew <i>chooses</i> the next word's first letter, so you are always planning one word ahead — a chain of anagrams where the tail wags the next brew.</p>
+    </details>
+  </div>
+
+  <footer>Word Alchemy · a single self-contained page — no network, no setup. Open index.html and play.</footer>
+</div>
+<script>
+/*__WORDS_JSON__*/
+</script>
+<script>
+/*__GAME_JS__*/
+</script>
+</body>
+</html>
